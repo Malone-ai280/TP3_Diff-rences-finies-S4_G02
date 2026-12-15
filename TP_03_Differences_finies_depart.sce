@@ -26,9 +26,12 @@ function [x,U,r,histoire,dt]=chaleurFTCS(N,T,rcible,epsilon)
     U=sin(%pi*x)+epsilon*sin((N-1)*%pi*x); U(1)=0; U($)=0;
     histoire=zeros(m+1,2); histoire(1,:)=[0,norm(U,%inf)];
     for j=1:m
-        // TODO 2 : mise à jour simultanée des N-1 valeurs intérieures.
-        error("TODO chaleurFTCS : compléter la mise à jour");
-        // histoire(j+1,:)=[j*dt,norm(U,%inf)];
+        // Q6 : mise à jour simultanée (tableau distinct Unouveau, voisins ANCIENS)
+        Unouveau=U;
+        Unouveau(2:N)=U(2:N)+r*(U(1:N-1)-2*U(2:N)+U(3:N+1));
+        Unouveau(1)=0; Unouveau($)=0;      // bords imposés à chaque pas
+        U=Unouveau;
+        histoire(j+1,:)=[j*dt,norm(U,%inf)];
     end
 endfunction
 // Les fonctions completes du CM sont dans CM03_fonctions_Scilab.sci.
@@ -104,3 +107,97 @@ end
 M=[Ns' hs' Einf' E2h' p' rhos'];
 csvWrite(M,"TP3_poisson.csv",",",".","%.6e");
 mprintf("CSV enregistre\n");
+
+
+// =====================================================================
+// =================  Q5 -> Q9 : diffusion FTCS  =======================
+// =====================================================================
+
+// ---- Q5 : verification a la main, N=4, r=0.4, u0=sin(pi x) ----
+// centre apres un pas : 1 + 0.4*(sqrt(2)/2 - 2 + sqrt(2)/2) = 0.2 + 0.4*sqrt(2)
+Uq5=sin(%pi*(0:4)'/4);
+c5=Uq5(3)+0.4*(Uq5(2)-2*Uq5(3)+Uq5(4));
+mprintf("Q5 : centre apres un pas = %.10f (attendu 0.7656854249)\n",c5);
+if abs(c5-0.7656854249)>1d-9 then error("Q5 echoue"); end
+
+// ---- Q6 : tests de la mise a jour ----
+function V=pas_correct(U,r)
+    V=U;
+    V(2:$-1)=U(2:$-1)+r*(U(1:$-2)-2*U(2:$-1)+U(3:$));
+    V(1)=0; V($)=0;
+endfunction
+function V=pas_enplace(U,r)          // VOLONTAIREMENT ERRONE
+    V=U;
+    for i=2:size(V,"*")-1
+        V(i)=V(i)+r*(V(i-1)-2*V(i)+V(i+1));   // V(i-1) est deja modifie
+    end
+endfunction
+U0=[0;0;1;0;0];
+Ua=pas_correct(pas_correct(U0,0.4),0.4);
+Ub=pas_enplace(pas_enplace(U0,0.4),0.4);
+mprintf("Q6 : centre au pas 2, schema correct = %.4f (attendu 0.36)\n",Ua(3));
+mprintf("Q6 : centre au pas 2, mise a jour en place (erronee) = %.4f\n",Ub(3));
+if abs(Ua(3)-0.36)>1d-12 then error("Q6 echoue : 0.36 attendu"); end
+// test de la fonction chaleurFTCS : temps final et tailles
+[x,V,r,H,dt]=chaleurFTCS(20,0.1,0.4,0);
+mprintf("Q6 : r reel=%.6f, dt=%.6f, m=%d, temps final=%.12f\n",r,dt,size(H,1)-1,H($,1));
+if abs(H($,1)-0.1)>1d-12 | size(H,2)<>2 | size(V,1)<>21 then error("Q6 : tailles ou temps final incorrects"); end
+mprintf("Q6 : OK\n");
+
+// ---- Q7 : N=20, T=0.1, rcible=0.4 ----
+uex=exp(-%pi^2*0.1)*sin(%pi*x);
+E7=max(abs(V-uex));
+mprintf("Q7 : Einf a T=0.1 = %.4e ; min(U)=%.2e ; max(U)=%.4f\n",E7,min(V),max(V));
+if min(V)<-1d-12 | max(V)>1+1d-12 then error("Q7 : principe du maximum viole"); end
+temps=[0.025 0.05 0.1];
+P=zeros(21,4); P(:,1)=sin(%pi*x);
+for k=1:3
+    [xx,Vk,rk,Hk,dtk]=chaleurFTCS(20,temps(k),0.4,0);
+    P(:,k+1)=Vk;
+    mprintf("Q7 : T=%.3f, r reel=%.6f, temps final=%.12f\n",temps(k),rk,Hk($,1));
+end
+// ---- Figure 3 : profils de diffusion + reference au temps final ----
+scf(3); clf();
+plot2d(x,P,style=[1,2,3,5]);
+plot2d(x,uex,style=-9);
+legend(["t=0","t=0.025","t=0.05","t=0.1 (FTCS)","t=0.1 (exacte)"],"in_upper_right");
+xtitle("Diffusion 1D (FTCS, N=20, r=0.4) : profils a plusieurs temps","x","u");
+xs2png(3,"TP3_fig3_profils.png");
+
+// ---- Q8 : stable (rcible=0.4) contre instable (rcible=0.6), epsilon=1e-6 ----
+N=20; T=0.1; eps8=1d-6;
+Hs=list(); rr=zeros(1,2); cibles=[0.4 0.6];
+for k=1:2
+    [x,Wk,rk,Hk,dtk]=chaleurFTCS(N,T,cibles(k),eps8);
+    mk=size(Hk,1)-1; rr(k)=rk;
+    G19=1-4*rk*sin(19*%pi/(2*N))^2;
+    G1 =1-4*rk*sin(1*%pi/(2*N))^2;
+    uref=exp(-%pi^2*T)*sin(%pi*x)+eps8*exp(-(19*%pi)^2*T)*sin(19*%pi*x);
+    mprintf("Q8 : rcible=%.1f -> m=%d, r=%.6f, G1=%.6f, G19=%.6f, |G19|^m=%.3e, Einf=%.3e, max|U|=%.3e\n",..
+            cibles(k),mk,rk,G1,G19,abs(G19)^mk,max(abs(Wk-uref)),max(abs(Wk)));
+    Hs(k)=Hk;
+end
+// ---- Figure 2 : normes max, stable et instable (axe y logarithmique) ----
+scf(2); clf();
+plot2d(Hs(1)(:,1),Hs(1)(:,2),style=2,logflag="nl");
+plot2d(Hs(2)(:,1),Hs(2)(:,2),style=5);
+legend(["stable r=0.4","INSTABLE r=0.597"],"in_upper_left");
+xtitle("FTCS, donnee avec 1e-6*sin(19 pi x) : norme max","t","max|U|");
+xs2png(2,"TP3_fig2_stabilite.png");
+csvWrite([Hs(1)],"TP3_ftcs_stable_H.csv",",",".","%.6e");
+csvWrite([Hs(2)],"TP3_ftcs_instable_H.csv",",",".","%.6e");   // contre-exemple a conserver
+
+// ---- Q9 : convergence stable, epsilon=0, rcible=0.4, N=20,40,80 ----
+Nq=[20 40 80]; E9=zeros(1,3); dts=zeros(1,3); rs=zeros(1,3); ms=zeros(1,3);
+for k=1:3
+    [x,Wk,rk,Hk,dtk]=chaleurFTCS(Nq(k),0.1,0.4,0);
+    E9(k)=max(abs(Wk-exp(-%pi^2*0.1)*sin(%pi*x)));
+    dts(k)=dtk; rs(k)=rk; ms(k)=size(Hk,1)-1;
+end
+p9=[%nan, log(E9(1:2)./E9(2:3))/log(2)];
+mprintf("   N      h        dt        r       Einf       p\n");
+for k=1:3
+    mprintf("%4d  %.5f  %.3e  %.4f  %.4e  %6.4f\n",Nq(k),1/Nq(k),dts(k),rs(k),E9(k),p9(k));
+end
+csvWrite([Nq' (1 ./Nq)' dts' rs' E9' p9'],"TP3_ftcs_convergence.csv",",",".","%.6e");
+
