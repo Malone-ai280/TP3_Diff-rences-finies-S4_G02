@@ -11,8 +11,6 @@ function [x,U,rho]=poisson1d(N,f,alpha,beta)
     if size(fx,"*")<>n |~isreal(fx) | or(isnan(fx)) | or(isinf(fx)) then error("source invalide"); end
     b=h^2*fx(:);
     b(1)=b(1)+alpha; b($)=b($)+beta;
-    disp(A);
-    disp(b');
     Uint=A\b;
     U=[alpha;Uint;beta]; rho=norm((A*Uint-b)/h^2,%inf);
     
@@ -63,5 +61,46 @@ for N=[4 10 20]
     [x,U,rho]=poisson1d(N,f_deux,0,1);
     e2=max(abs(U-(2*x-x.^2)));
     if e1>1d-10 | e2>1d-10 then error("Tests affine/quadratique echoue, N="+string(N)); end
-    mprintf("N=%d : affine %,2e, quadratique %.2e : OK\n",N,e1,e2);
+    mprintf("N=%d : affine %.2e, quadratique %.2e : OK\n",N,e1,e2);
 end
+//    Q3 : convergence Poisson, u=sin(pi x)    
+deff("y=f_sin(x)","y=%pi^2*sin(%pi*x)");
+Ns=[20 40 80];
+Einf=zeros(1,3); E2h=zeros(1,3); rhos=zeros(1,3);
+for k=1:3
+    N=Ns(k); h=1/N;
+    [x,U,rho]=poisson1d(N,f_sin,0,0);
+    e=U-sin(%pi*x);
+    Einf(k)=max(abs(e));
+    E2h(k)=sqrt(h*sum(e.^2));
+    rhos(k)=rho;
+end
+p=[%nan, log(Einf(1:2)./Einf(2:3))/log(2)];
+mprintf("   N      Einf        E2h        p      rho_inf\n");
+for k=1:3
+    mprintf("%4d  %.4e  %.4e  %6.4f  %.2e\n",Ns(k),Einf(k),E2h(k),p(k),rhos(k));
+end
+// ---- Figure 1 : erreur Poisson, log-log ----
+hs=1 ./Ns;
+Eref=Einf(1)*(hs/hs(1)).^2;
+scf(1); clf();
+plot2d(hs',[Einf' E2h' Eref'],style=[2,5,1],logflag="ll");
+legend(["E_inf","E_2,h","pente 2"],"in_lower_right");
+xtitle("Poisson 1D : erreur en fonction de h","h","erreur");
+xs2png(1,"TP3_fig1_poisson.png");
+mprintf("Figure 1 enregistree\n");
+
+// ---- Transfert : u*=1+2x+sin(2 pi x), alpha=1, beta=3 ----
+deff("y=f_transfert(x)","y=4*%pi^2*sin(2*%pi*x)");
+Et=zeros(1,3);
+for k=1:3
+    N=Ns(k);
+    [x,U,rho]=poisson1d(N,f_transfert,1,3);
+    Et(k)=max(abs(U-(1+2*x+sin(2*%pi*x))));
+    mprintf("Transfert N=%d : Einf=%.4e\n",N,Et(k));
+end
+
+// ---- CSV du tableau Q3 ----
+M=[Ns' hs' Einf' E2h' p' rhos'];
+csvWrite(M,"TP3_poisson.csv",",",".","%.6e");
+mprintf("CSV enregistre\n");
