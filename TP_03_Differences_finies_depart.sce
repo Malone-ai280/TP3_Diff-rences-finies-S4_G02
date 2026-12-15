@@ -200,4 +200,3 @@ for k=1:3
     mprintf("%4d  %.5f  %.3e  %.4f  %.4e  %6.4f\n",Nq(k),1/Nq(k),dts(k),rs(k),E9(k),p9(k));
 end
 csvWrite([Nq' (1 ./Nq)' dts' rs' E9' p9'],"TP3_ftcs_convergence.csv",",",".","%.6e");
-
