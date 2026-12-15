@@ -6,12 +6,17 @@ function [x,U,rho]=poisson1d(N,f,alpha,beta)
     if size(alpha,"*")<>1 | ~isreal(alpha) | isnan(alpha) | isinf(alpha) then error("alpha doit etre reel fini"); end
     if size(beta,"*")<>1 | ~isreal(beta) | isnan(beta) | isinf(beta) then error("beta doit etre reel fini"); end
     h=1/N; x=(0:N)'*h; n=N-1;
-    // TODO 1 : construire A=tridiag(-1,2,-1) et b=h^2*f(x intérieurs).
-    // A est ici la matrice sans facteur 1/h^2 ; A_h=A/h^2.
-    // Ajouter alpha et beta au bon endroit ; résoudre A\b.
-    // Verifier que f(x(2:N)) est un vecteur reel fini de taille (N-1,1).
-    error("TODO poisson1d : assemblage et résolution");
-    // U=[alpha;Uint;beta]; rho=norm((A*Uint-b)/h^2,%inf);
+    A=2*eye(n,n)-diag(ones(n-1,1),1)-diag(ones(n-1,1),-1);
+    fx=f(x(2:N));
+    if size(fx,"*")<>n |~isreal(fx) | or(isnan(fx)) | or(isinf(fx)) then error("source invalide"); end
+    b=h^2*fx(:);
+    b(1)=b(1)+alpha; b($)=b($)+beta;
+    disp(A);
+    disp(b');
+    Uint=A\b;
+    U=[alpha;Uint;beta]; rho=norm((A*Uint-b)/h^2,%inf);
+    
+  
 endfunction
 function [x,U,r,histoire,dt]=chaleurFTCS(N,T,rcible,epsilon)
     if size(N,"*")<>1 | ~isreal(N) | N<3 | N<>floor(N) | isnan(N) | isinf(N) then error("N doit etre un entier >=3"); end
@@ -45,3 +50,18 @@ function [x,U,nu,H,dt,W]=ondes1d(N,T,nucible,g)
     // TODO : imposer les bords et enregistrer tous les temps.
     error("TODO ondes1d : initialisation et recurrence centree");
 endfunction
+//    Tests Poisson : Q1 et Q2   
+deff("y=f_zero(x)","y=0*x");
+deff("y=f_deux(x)","y=2+0*x");
+[x,U,rho]=poisson1d(4,f_deux,0,1);
+disp(U');
+if max(abs(U-[0;7/16;3/4;15/16;1]))>1d-12 then error("Q1 echoue"); end
+mprintf("Q1 : OK\n");
+for N=[4 10 20]
+    [x,U,rho]=poisson1d(N,f_zero,1,3);
+    e1=max(abs(U-(1+2*x)));
+    [x,U,rho]=poisson1d(N,f_deux,0,1);
+    e2=max(abs(U-(2*x-x.^2)));
+    if e1>1d-10 | e2>1d-10 then error("Tests affine/quadratique echoue, N="+string(N)); end
+    mprintf("N=%d : affine %,2e, quadratique %.2e : OK\n",N,e1,e2);
+end
