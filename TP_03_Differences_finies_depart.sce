@@ -45,11 +45,27 @@ endfunction
 
 function [x,U,nu,H,dt,W]=ondes1d(N,T,nucible,g)
     // Q11-Q14 : c=1, vitesse initiale nulle, bords fixes.
-    // TODO : valider N,T,nucible et g, calculer h,m,dt,nu.
-    // TODO : initialiser W(:,1), H(1,:) et le premier pas avec 1/2.
-    // TODO : avancer en conservant deux niveaux anciens distincts.
-    // TODO : imposer les bords et enregistrer tous les temps.
-    error("TODO ondes1d : initialisation et recurrence centree");
+    if N<3 | N<>floor(N) | T<=0 | nucible<=0 then error("parametres invalides"); end
+    h=1/N; x=(0:N)'*h;
+    m=ceil(T/(nucible*h)); dt=T/m; nu=dt/h;
+    U0=g(x);
+    if or(size(U0)<>[N+1,1]) then error("taille de g invalide"); end
+    if max(abs(U0([1,$])))>1d-12 then error("g incompatible avec les bords"); end
+    U0(1)=0; U0($)=0;
+    W=zeros(N+1,m+1); H=zeros(m+1,2);
+    W(:,1)=U0; H(1,:)=[0,norm(U0,%inf)];
+    // premier pas (vitesse initiale nulle) : facteur 1/2
+    U=U0;
+    U(2:N)=U0(2:N)+0.5*nu^2*(U0(1:N-1)-2*U0(2:N)+U0(3:N+1));
+    W(:,2)=U; H(2,:)=[dt,norm(U,%inf)];
+    ancien=U0;
+    for j=2:m
+        nouveau=U;
+        nouveau(2:N)=2*U(2:N)-ancien(2:N)+nu^2*(U(1:N-1)-2*U(2:N)+U(3:N+1));
+        nouveau(1)=0; nouveau($)=0;
+        ancien=U; U=nouveau;
+        W(:,j+1)=U; H(j+1,:)=[j*dt,norm(U,%inf)];
+    end
 endfunction
 //    Tests Poisson : Q1 et Q2   
 deff("y=f_zero(x)","y=0*x");
@@ -200,3 +216,92 @@ for k=1:3
     mprintf("%4d  %.5f  %.3e  %.4f  %.4e  %6.4f\n",Nq(k),1/Nq(k),dts(k),rs(k),E9(k),p9(k));
 end
 csvWrite([Nq' (1 ./Nq)' dts' rs' E9' p9'],"TP3_ftcs_convergence.csv",",",".","%.6e");
+
+// ---- Q11 : tests ondes ----
+deff("y=mode1(x)","y=sin(%pi*x)");
+deff("y=nulle(x)","y=0*x");
+[x,U,nu,H,dt,W]=ondes1d(4,0.2,0.8,mode1);
+mprintf("Q11 : centre=%.8f\n",U(3));   // attendu 0.81254834
+disp(size(W)); disp(max(abs(W([1,$],:))));
+[x,U,nu,H,dt,W]=ondes1d(4,0.2,0.8,nulle); disp(max(abs(W)));
+deff("y=mauvais(x)","y=ones(x)");
+if execstr("ondes1d(4,0.2,0.8,mauvais)","errcatch")==0 then error("bords non refuses"); end
+mprintf("Q11 : OK\n");
+
+
+// ---- Q12 : convergence et phase ----
+Nw=[20 40 80]; Ew=zeros(1,3); dtw=zeros(1,3); nuw=zeros(1,3);
+for k=1:3
+    [x,U,nu,H,dt,W]=ondes1d(Nw(k),0.4,0.8,mode1);
+    Ew(k)=max(abs(U-cos(%pi*0.4)*sin(%pi*x)));
+    dtw(k)=dt; nuw(k)=nu;
+end
+pw=[%nan, log(Ew(1:2)./Ew(2:3))/log(2)];
+tab=[Nw' (1 ./Nw)' dtw' nuw' Ew' pw'];
+disp(tab);
+csvWrite(tab,"TP3_ondes_convergence.csv",",",".","%.6e");
+
+x=(0:80)'/80; P=sin(%pi*x);
+for T=[0.25 0.5 0.75]
+    [x,U,nu,H,dt,W]=ondes1d(80,T,0.8,mode1); P=[P U];
+end
+hw=1 ./Nw;
+scf(4); clf();
+subplot(1,2,1);
+plot2d(hw',[Ew' (Ew(1)*(hw/hw(1)).^2)'],style=[2,5],logflag="ll");
+legend(["E_inf","pente 2"],"in_lower_right");
+xtitle("Ondes : convergence","h","erreur");
+subplot(1,2,2);
+plot2d(x,P,style=[1,2,3,5]);
+legend(["t=0","t=0.25","t=0.5","t=0.75"],"in_lower_left");
+xtitle("Ondes : mode propre","x","u");
+xs2png(4,"TP3_fig4_ondes_mode.png");
+
+// ---- Q13 : impulsion, centres 0.5 puis 0.4 ----
+deff("y=pulse(x)","y=max(1-((x-0.5)/0.12).^2,0).^3");
+deff("y=pulse2(x)","y=max(1-((x-0.4)/0.12).^2,0).^3");
+x=(0:200)'/200;
+scf(5); clf();
+P=pulse(x); err=[];
+for T=[0.05 0.1 0.15 0.2]
+    [x,U,nu,H,dt,W]=ondes1d(200,T,0.8,pulse);
+    P=[P U]; err=[err; T max(abs(U-0.5*(pulse(x-T)+pulse(x+T))))];
+end
+disp(err);
+subplot(2,1,1); plot2d(x,P,style=[1,2,3,5,6]);
+legend(["t=0","t=0.05","t=0.1","t=0.15","t=0.2"],"in_upper_right");
+xtitle("Impulsion centree en 0.5","x","u");
+csvWrite([x P],"TP3_impulsion05.csv",",",".","%.6e");
+csvWrite(err,"TP3_impulsion05_erreur.csv",",",".","%.6e");
+
+P=pulse2(x); err=[];
+for T=[0.07 0.14 0.21 0.28]
+    [x,U,nu,H,dt,W]=ondes1d(200,T,0.8,pulse2);
+    ref=0.5*(pulse2(x-T)+pulse2(x+T));
+    P=[P U]; err=[err; T max(abs(U-ref))];
+end
+disp(err);
+subplot(2,1,2); plot2d(x,[P ref],style=[1,2,3,5,6,-9]);
+legend(["t=0","t=0.07","t=0.14","t=0.21","t=0.28","reference t=0.28"],"in_upper_right");
+xtitle("Impulsion centree en 0.4","x","u");
+xs2png(5,"TP3_fig5_impulsion.png");
+csvWrite([x P],"TP3_impulsion04.csv",",",".","%.6e");
+csvWrite(err,"TP3_impulsion04_erreur.csv",",",".","%.6e");
+
+// ---- Q14 : stable contre instable ----
+deff("y=perturbe(x)","y=sin(%pi*x)+1d-6*sin(39*%pi*x)");
+L=list(); c=[0.8 1.1];
+for k=1:2
+    [x,U,nu,H,dt,W]=ondes1d(40,1,c(k),perturbe);
+    q=2-4*nu^2*sin(39*%pi/80)^2;
+    mprintf("Q14 : cible=%.1f nu=%.6f m=%d max|racine|=%.4f norme finale=%.3e\n",c(k),nu,size(H,1)-1,max(abs(roots([1 -q 1]))),H($,2));
+    L(k)=H;
+end
+scf(6); clf();
+plot2d(L(1)(:,1),L(1)(:,2),style=2,logflag="nl");
+plot2d(L(2)(:,1),L(2)(:,2),style=5);
+legend(["stable nu=0.8","INSTABLE nu=1.081"],"in_upper_left");
+xtitle("Ondes : norme max","t","max|U|");
+xs2png(6,"TP3_fig6_ondes_stabilite.png");
+csvWrite(L(1),"TP3_ondes_stable.csv",",",".","%.6e");
+csvWrite(L(2),"TP3_ondes_instable.csv",",",".","%.6e");
