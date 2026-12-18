@@ -3,9 +3,7 @@
 | Membre | Identifiant GitHub | Contributions concrètes |
 |---|---|---|
 | BORO Aliou Adama | Malone-ai280 | poisson 1d, tests Q1/Q2, convergence Q3-Q4, cas de transfert, figure 1 et CSV |
-| HIEN Désiré | desihien379 | Le sujet définit pN = log(E∞(N) / E∞(2N)) / log 2 : l'ordre est attribué au maillage grossier N. Il n'existe donc que pour N = 20 et N = 40.Avant : p=[%nan, 
-log(Einf(1:2)./Einf(2:3))/log(2)]; (valeurs décalées d'une ligne, affichées en N = 40 et N = 80).
-Après : p=[log(Einf(1:2)./Einf(2:3))/log(2), %nan]; |
+| HIEN Désiré | desihien379 | Le sujet définit pN = log(E∞(N) / E∞(2N)) / log 2 : l'ordre est attribué au maillage grossier N. Il n'existe donc que pour N = 20 et N = 40.Avant : p=[%nan,log(Einf(1:2)./Einf(2:3))/log(2)]; (valeurs décalées d'une ligne, affichées en N = 40 et N = 80).Après : p=[log(Einf(1:2)./Einf(2:3))/log(2), %nan]; |
 | À compléter | À compléter | À compléter |
 
 ## Objectif
