@@ -25,8 +25,7 @@ stabilité) et l'équation des ondes, puis vérifier la convergence et l'ordre d
 ```scilab
 exec("TP_03_Differences_finies_depart.sce", -1);
 ```
-
-- Le script se place dans son propre dossier . 
+- Les fichiers CSV et PNG sont créés dans le dossier courant de Scilab : ouvrir le dossier du dépôt dans Scilab (ou double-cliquer sur le .sce) avant de lancer le script.
 - Sorties produites dans le dossier du `.sce` :
   - Poisson : `TP3_poisson.csv`, `TP3_fig1_poisson.png`
   - Chaleur : `TP3_ftcs_convergence.csv`, `TP3_ftcs_stable_H.csv`, `TP3_ftcs_instable_H.csv`, `TP3_fig2_stabilite.png`, `TP3_fig3_profils.png`
@@ -143,5 +142,5 @@ Résultats principaux :
 
 - Documents utilisés : sujet du TP3 et kit du cours (CM03, TD3).
 - Code fourni : le squelette `TP_03_Differences_finies_depart.sce`. Nos ajouts : le code complet des trois fonctions et tous les tests, figures et CSV.
-- Code du cours repris : pour le bloc ondes, notre fonction `ondes1d` et le bloc d'expériences sont adaptés de `CM03_fonctions_Scilab.sci` et de `CM03_ondes_experiences.sce`. Pour Poisson et la chaleur, nous n'avons pas utilisé de code du CM.
+- Code du cours repris : le sujet permet de s'appuyer sur le CM. Nos trois fonctions complétées suivent la construction des fonctions de `CM03_fonctions_Scilab.sci` (fichier non inclus dans le dépôt) : matrice tridiagonale et `A\b` pour `poisson1d` ; tableau `Unouveau` distinct pour `chaleurFTCS` ; premier pas avec le facteur ½ν² et récurrence centrée pour `ondes1d`. Nos modifications : validations simplifiées et récurrence des ondes réécrite avec trois tableaux distincts. Nos ajouts par rapport au CM : le transfert Q2 (u* = 1 + 2x + sin(2πx)), le test « en place » fautif de Q6, le contrôle du principe du maximum, l'étude de G19 de Q8, le transfert Q13 avec le centre en 0,4 et sa dernière date utilisable, l'enregistrement des six figures en PNG et les noms de fichiers `TP3_*`. Tests indépendants : calculs à la main (Q1, Q5, Q6, Q11), formule π²h²/12, valeurs du TD3, racines de z² − qz + 1.
 - Aide de l'IA : nous avons utilisé Claude lorsqu'on arrivait pas à excécuter certains codes.
