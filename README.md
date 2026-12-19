@@ -4,7 +4,7 @@
 |---|---|---|
 | BORO Aliou Adama | Malone-ai280 | Programmation de la partie Poisson Q1 à Q4 ;  Vérification de la partie ondes Q11 à Q14 ; Analyse de la partie chaleur Q5 à Q9 |
 | HIEN Désiré | desihien379 | Le sujet définit pN = log(E∞(N) / E∞(2N)) / log 2 : l'ordre est attribué au maillage grossier N. Il n'existe donc que pour N = 20 et N = 40.Avant : p=[%nan,log(Einf(1:2)./Einf(2:3))/log(2)]; (valeurs décalées d'une ligne, affichées en N = 40 et N = 80).Après : p=[log(Einf(1:2)./Einf(2:3))/log(2), %nan]; |
-| À compléter | À compléter | À compléter |
+| ATCHOLADI Essozimna Christian | Essozimna11 | Programmation de la partie  ondes, Q11 à Q14. Vérification de la partie chaleur. Analyse de la partie Poisson |
 
 ## Objectif
 
@@ -38,7 +38,13 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 ## Vérifications effectuées
 
 - Poisson, vérifié par HIEN Désiré : [ à completer].
-- Chaleur, vérifié par ATCHOLADI Christian : [à compléter].
+- Chaleur, vérifié par ATCHOLADI Christian : j'ai relancé le fichier sous Scilab [sa version] après l'avoir fermé et rouvert.
+  * Q5 refait à la main (N=4, r=0,4, u0 = sin(πx)). Au centre : 1 + 0,4 × (√2 − 2) = 0,7657. Scilab affiche 0,7656854249. C'est conforme.
+  * Q6 refait à la main avec la donnée (0, 0, 1, 0, 0) et r = 0,4. Après un pas : (0 ; 0,4 ; 0,2 ; 0,4 ; 0). Après deux pas, le centre vaut 0,2 + 0,4 × (0,4 − 0,4 + 0,4) = 0,36, comme dans Scilab. Avec une mise à jour « en place » (fausse), on obtient 0,2192.
+  * Q7 (N=20, T=0,1, r=0,4) : m = 100 et dt = 0,001. L'erreur E∞ vaut 1,06e-03. La solution reste entre 0 et 0,372 (principe du maximum respecté).
+  * Q8 : avec r=0,4 (m=100), G19 = 1 − 4r sin²(19π/40) = −0,59, donc stable. Avec r=0,597 (m=67), G19 = −1,37, donc instable. Scilab donne une norme max d'environ 1700 pour le cas instable.
+  * Q9 : E∞ = 1,06e-03 ; 2,65e-04 ; 6,62e-05 pour N = 20, 40, 80, donc p = 2,00.
+  * Résultat : conforme.
 - Ondes, vérifié par BORO Aliou : j'ai relancé le fichier sous Scilab 2025.1.0 après l'avoir fermé et rouvert.
   * Q11 refait à la main (N=4, h=0,25, ν=0,8, donc dt=0,2 et m=1). Au centre : 1 + 0,32 × (√2 − 2) = 0,8125. Aux points x=0,25 et x=0,75 : 0,7071 + 0,32 × (1 − √2) = 0,5746. Scilab donne 0,81254834 au centre. C'est conforme.
   * Q12 : les erreurs sont 4,43e-04 ; 1,11e-04 ; 2,76e-05 pour N=20, 40, 80. Elles sont divisées par 4 quand N double, donc l'ordre est 2 (p = 2,0015 puis 2,0004). Ces valeurs sont les mêmes que celles du TD3.
@@ -50,7 +56,12 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 ## Analyse des résultats
 
 ### Poisson, par ATCHOLADI Christian
-[à compléter]
+- On résout −u'' = f avec le schéma −U(i−1) + 2U(i) − U(i+1) = h² f(xi). Cela donne un système linéaire tridiagonal, que Scilab résout avec A\b.
+- Les tests passent : Q1 donne (7/16 ; 3/4 ; 15/16), et les cas affine et quadratique sont exacts à moins de 1e-10. Le schéma est exact pour les polynômes de degré 2 ou moins.
+- Pour u = sin(πx), l'erreur E∞ vaut 2,06e-03 ; 5,14e-04 ; 1,29e-04 pour N = 20, 40, 80. Quand N double, l'erreur est divisée par 4, donc l'ordre est p = 2,00. Sur le graphique log-log (figure 1), les courbes sont parallèles à la droite de pente 2.
+- Le résidu ρ∞ est de l'ordre de 1e-13 à 1e-12. Il montre que le système linéaire est bien résolu, mais il ne mesure pas l'erreur par rapport à la solution exacte. Il faut donc regarder E∞ et E2,h pour juger la qualité de la solution.
+- Le cas de transfert u* = 1 + 2x + sin(2πx), avec α = 1 et β = 3, donne aussi un ordre 2. Le code marche donc aussi avec des conditions aux bords non nulles.
+- Conclusion : le schéma est d'ordre 2. Pour diviser l'erreur par 4, il suffit de doubler N.
 
 ### Chaleur, par BORO Aliou
 
