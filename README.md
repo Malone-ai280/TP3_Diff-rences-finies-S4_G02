@@ -37,14 +37,14 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 
 ## Vérifications effectuées
 
-- Poisson, vérifié par HIEN Désiré :  j'ai relancé le fichier sous Scilab [sa version] après l'avoir fermé et rouvert.
+- Poisson, vérifié par HIEN Désiré :  j'ai relancé le fichier sous Scilab 2027.0.0 après l'avoir fermé et rouvert.
   * Q1 refait à la main (N=4, f=2, α=0, β=1). Le système est : 2U1 − U2 = 1/8 ; −U1 + 2U2 − U3 = 1/8 ; −U2 + 2U3 = 9/8. La solution (7/16 ; 3/4 ; 15/16) = (0,4375 ; 0,75 ; 0,9375) vérifie les trois équations. Scilab affiche les mêmes valeurs. C'est aussi u(x) = 2x − x² aux points 0,25 ; 0,5 ; 0,75.
   * Tests affine et quadratique (N = 4, 10, 20) : les erreurs sont de l'ordre de 1e-16, bien inférieures à 1e-10.
   * Q3 : E∞ = 2,06e-03 ; 5,14e-04 ; 1,29e-04 pour N = 20, 40, 80. L'erreur est divisée par 4 quand N double : p = 2,00. Contrôle par la formule E∞ ≈ π²h²/12 : 2,06e-03 ; 5,14e-04 ; 1,29e-04. Les valeurs sont très proches de celles de Scilab.
   * Le résidu ρ∞ est de l'ordre de 1e-13 à 1e-12 : le système linéaire est bien résolu.
   * J'ai relu poisson1d : la matrice est tridiagonale (2 sur la diagonale, −1 à côté), b = h²f, et α et β sont ajoutés au premier et au dernier élément de b.
   * Résultat : conforme.
-- Chaleur, vérifié par ATCHOLADI Christian : j'ai relancé le fichier sous Scilab [sa version] après l'avoir fermé et rouvert.
+- Chaleur, vérifié par ATCHOLADI Christian : j'ai relancé le fichier sous Scilab 6.1.0 après l'avoir fermé et rouvert.
   * Q5 refait à la main (N=4, r=0,4, u0 = sin(πx)). Au centre : 1 + 0,4 × (√2 − 2) = 0,7657. Scilab affiche 0,7656854249. C'est conforme.
   * Q6 refait à la main avec la donnée (0, 0, 1, 0, 0) et r = 0,4. Après un pas : (0 ; 0,4 ; 0,2 ; 0,4 ; 0). Après deux pas, le centre vaut 0,2 + 0,4 × (0,4 − 0,4 + 0,4) = 0,36, comme dans Scilab. Avec une mise à jour « en place » (fausse), on obtient 0,2192.
   * Q7 (N=20, T=0,1, r=0,4) : m = 100 et dt = 0,001. L'erreur E∞ vaut 1,06e-03. La solution reste entre 0 et 0,372 (principe du maximum respecté).
@@ -54,7 +54,7 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 - Ondes, vérifié par BORO Aliou : j'ai relancé le fichier sous Scilab 2025.1.0 après l'avoir fermé et rouvert.
   * Q11 refait à la main (N=4, h=0,25, ν=0,8, donc dt=0,2 et m=1). Au centre : 1 + 0,32 × (√2 − 2) = 0,8125. Aux points x=0,25 et x=0,75 : 0,7071 + 0,32 × (1 − √2) = 0,5746. Scilab donne 0,81254834 au centre. C'est conforme.
   * Q12 : les erreurs sont 4,43e-04 ; 1,11e-04 ; 2,76e-05 pour N=20, 40, 80. Elles sont divisées par 4 quand N double, donc l'ordre est 2 (p = 2,0015 puis 2,0004). Ces valeurs sont les mêmes que celles du TD3.
-  * Q14 : pour ν=0,8, on a |q| = 0,56 < 2, donc le schéma est stable et la norme reste près de 1. Pour ν=1,081 (m=37), q = −2,67, donc |q| > 2 et la plus grande racine vaut environ 2,22. La perturbation 1e-6 est multipliée par un très grand nombre. Scilab donne une norme finale de 3,1e+06 : c'est bien instable.
+  * Q14 : pour ν=0,8, on a |q| = 0,56 < 2, donc le schéma est stable et la norme reste borné par 1. Pour ν=1,081 (m=37), q = −2,67, donc |q| > 2 et la plus grande racine vaut environ 2,22. La perturbation 1e-6 est multipliée par un très grand nombre. Scilab donne une norme finale de 3,1e+06 : c'est bien instable.
   * Résultat : conforme.
 - Tests intégrés dans le fichier `.sce`, que nous avons gardés : Q1 (7/16, 3/4, 15/16), cas affine et quadratique (erreur inférieure à 1e-10), Q5 (0,7656854249), Q6 (0,36 pour le schéma correct et 0,2192 pour la mise à jour en place, qui est fausse volontairement), principe du maximum en Q7, refus d'une donnée qui ne respecte pas les bords en Q11.
 - Dans les CSV de convergence, la première valeur `Nan` de la colonne p est normale : pour calculer l'ordre, il faut deux valeurs de N, donc on ne peut pas le calculer pour la première.
@@ -81,7 +81,7 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 
 ### Ondes, par HIEN Désiré
 - Le schéma est u_j(n+1) = 2 u_j(n) − u_j(n−1) + ν² (u_(j−1) − 2 u_j + u_(j+1)), avec ν = dt/h. Il faut deux niveaux anciens. Au premier pas, on utilise un facteur ½ν², car la vitesse initiale est nulle.
-- Contrairement à la chaleur, l'onde n'est pas amortie : la norme max reste autour de 1 quand ν = 0,8.
+- Contrairement à la chaleur, l'onde n'est pas amortie : la norme max oscille comme |cos(πt)| entre 0 et 1, sans croître .
 - Convergence (mode sin(πx), solution exacte cos(πt) sin(πx) à T = 0,4) : E∞ = 4,43e-04 ; 1,11e-04 ; 2,76e-05 pour N = 20, 40, 80. L'erreur est divisée par 4 quand N double, donc p = 2,00. Un petit déphasage est possible même avec un calcul stable, car la vitesse de l'onde dans le schéma n'est pas exactement 1 (c'est la dispersion numérique).
 - Impulsion (N = 200) : elle se sépare en deux fronts de demi-hauteur qui partent à vitesse 1 dans des sens opposés, comme le dit la formule de d'Alembert ½[g(x−t) + g(x+t)]. L'erreur reste petite : de 2,7e-04 (t=0,05) à 8,0e-04 (t=0,2) pour le centre en 0,5.
 - Avec le centre en 0,4, le front gauche touche le bord x=0 en premier, à t = 0,4 − 0,12 = 0,28. La formule reste utilisable jusqu'à cette date. À t = 0,28 l'erreur est de 1,09e-03.
@@ -104,6 +104,32 @@ Résultats principaux :
 | Chaleur, r = 0,597 | instable, la norme monte jusqu'à environ 1700 |
 | Ondes, ν = 0,8 | stable, E∞ = 4,43e-04 ; 1,11e-04 ; 2,76e-05, donc p = 2,00 |
 | Ondes, ν = 1,081 | instable, la norme monte jusqu'à environ 3e+06 |
+
+## Réponses aux questions du sujet
+
+**Q1.** Pour N = 4, h = 1/4, h²f = 2/16 = 1/8. Le système est : 2U1 − U2 = 1/8 ; −U1 + 2U2 − U3 = 1/8 ; −U2 + 2U3 = 1/8 + 1 = 9/8. Avec (7/16, 3/4, 15/16), on trouve 14/16 − 12/16 = 1/8 ; −7/16 + 24/16 − 15/16 = 1/8 ; −12/16 + 30/16 = 18/16 = 9/8. La solution exacte est u(x) = 2x − x² (−u'' = 2, u(0) = 0, u(1) = 1).
+
+**Q2.** Tests affine (1 + 2x) et quadratique (2x − x²) réussis pour N = 4, 10, 20, avec une erreur inférieure à 10⁻¹⁰ (de l'ordre de 10⁻¹⁶). Transfert : u*(x) = 1 + 2x + sin(2πx) donne f = −u*'' = 4π² sin(2πx), α = u*(0) = 1 et β = u*(1) = 3. L'erreur n'est plus nulle (8,27e-03 ; 2,06e-03 ; 5,14e-04 pour N = 20, 40, 80), car sin(2πx) n'est pas un polynôme : le schéma n'est exact que pour les polynômes de petit degré.
+
+**Q3 et Q4.** Voir le tableau, la figure 1 et le fichier `TP3_poisson.csv`. On obtient l'ordre pour les deux premiers maillages seulement : avec trois valeurs de N, il n'y a que deux ordres. Le résidu ρ∞ mesure seulement si le système linéaire est bien résolu (arrondis) ; l'erreur E∞ mesure la distance à la solution continue, due à la discrétisation : ce sont deux choses différentes. Le test quadratique ne permet pas d'observer l'ordre 2, car le schéma est exact pour ce polynôme : l'erreur est nulle quel que soit h.
+
+**Q5.** Au centre après un pas, avec N = 4 et r = 0,4 : 1 + 0,4 × (√2 − 2) = 0,7656854249.
+
+**Q6.** Avec (0, 0, 1, 0, 0) et r = 0,4, le centre vaut 0,36 après deux pas ; la mise à jour « en place » donne 0,2192. La différence vient du fait que, en place, le voisin de gauche est déjà modifié quand on calcule le point suivant : ce n'est plus le schéma FTCS, qui doit utiliser les anciennes valeurs. Pour N = 20, T = 0,1 et rcible = 0,4, on trouve m = 100, ∆t = 0,001 et un temps final égal à T.
+
+**Q7.** E∞ = 1,06e-03 à T = 0,1. La solution reste entre 0 et 0,3716, donc 0 ≤ U ≤ 1. Ce contrôle physique ne prouve pas la convergence en général.
+
+**Q8.** rcible = 0,4 : m = 100, r = 0,4, G19 = −0,59, |G19| < 1, donc stable. rcible = 0,6 : m = 67, r = 0,597, G19 = −1,37, |G19| > 1, donc le mode 19 est amplifié (figure 2).
+
+**Q9.** Le calcul à r > 1/2 est conservé comme contre-exemple (`TP3_ftcs_instable_H.csv`). Il ne peut pas servir de résultat physique : la norme grossit alors que la solution exacte décroît ; ce qu'on voit n'est que l'amplification d'une erreur d'arrondi et de la perturbation. Convergence stable avec epsilon = 0 et rcible = 0,4 : p = 2,00. Comme ∆t varie en h², les erreurs d'espace et de temps sont toutes deux d'ordre h², et cette expérience ne les sépare pas.
+
+**Q11.** Pour N = 4, T = 0,2, νcible = 0,8 et g = sin(πx), le centre vaut 0,81254834 (m = 1) ; g = 0 donne W = 0 ; les bords restent nuls ; W a la taille (N+1) × (m+1) ; une donnée incompatible avec les bords est refusée.
+
+**Q12.** Pour N = 20, 40, 80, E∞ = 4,43e-04 ; 1,11e-04 ; 2,76e-05, donc p = 2,00 (ordre prévu : 2). Un déphasage est possible même avec un calcul stable : le schéma a une petite erreur sur la vitesse de l'onde (dispersion numérique), donc le profil peut être décalé en phase sans que le calcul explose.
+
+**Q13.** L'impulsion se sépare en deux fronts de demi-amplitude, comparés à ½[g(x−t) + g(x+t)] tant que les supports n'atteignent pas un bord. Centre en 0,5 : valable jusqu'à t = 0,38, donc T = 0,2 convient. Centre en 0,4 : le front gauche touche x = 0 en premier, à t = 0,28 ; c'est la dernière date utilisable.
+
+**Q14.** ν = 0,8 : stable, norme proche de 1. ν = 1,081 (m = 37) : racine dominante de z² − qz + 1 égale à 2,22, norme finale 3,1e+06. La solution continue reste bornée par 1 + 10⁻⁶, donc la croissance de la norme est bien de l'instabilité numérique.
 
 ## Synthèse et limites
 
