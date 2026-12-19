@@ -26,7 +26,7 @@ stabilité) et l'équation des ondes, puis vérifier la convergence et l'ordre d
 exec("TP_03_Differences_finies_depart.sce", -1);
 ```
 
-- Le script se place dans son propre dossier (`chdir`). 
+- Le script se place dans son propre dossier . 
 - Sorties produites dans le dossier du `.sce` :
   - Poisson : `TP3_poisson.csv`, `TP3_fig1_poisson.png`
   - Chaleur : `TP3_ftcs_convergence.csv`, `TP3_ftcs_stable_H.csv`, `TP3_ftcs_instable_H.csv`, `TP3_fig2_stabilite.png`, `TP3_fig3_profils.png`
@@ -111,11 +111,11 @@ Résultats principaux :
 - La chaleur FTCS n'est stable que si r ≤ 1/2. Nous avons utilisé r = 0,4. Avec r = 0,597, la perturbation est amplifiée et le calcul explose.
 - Les ondes ne sont stables que si ν ≤ 1. Nous avons utilisé ν = 0,8. Avec ν = 1,081, la norme explose aussi.
 - Limites : nous avons testé seulement N = 20, 40, 80, avec des conditions aux bords simples (bords fixes). L'erreur de temps et celle d'espace sont mélangées dans nos mesures, car dt dépend de h.
-- La conclusion d'une page (Q10) est jointe à la remise sur Moodle.
+- La conclusion d'une page (Q10) est jointe à la remise sur Moodle dans le rapport.
 
 ## Sources et aides
 
 - Documents utilisés : sujet du TP3 et kit du cours (CM03, TD3).
 - Code fourni : le squelette `TP_03_Differences_finies_depart.sce`. Nos ajouts : le code complet des trois fonctions et tous les tests, figures et CSV.
-- Code du cours repris : pour le bloc ondes, notre fonction `ondes1d` et le bloc d'expériences sont adaptés de `CM03_fonctions_Scilab.sci` et de `CM03_ondes_experiences.sce`. Nos modifications : [à compléter par C]. Pour Poisson et la chaleur, nous n'avons pas utilisé de code du CM.
-- Aide de l'IA : nous avons utilisé Claude lorsque on arrivait pas à excécuter certains codes.
+- Code du cours repris : pour le bloc ondes, notre fonction `ondes1d` et le bloc d'expériences sont adaptés de `CM03_fonctions_Scilab.sci` et de `CM03_ondes_experiences.sce`. Pour Poisson et la chaleur, nous n'avons pas utilisé de code du CM.
+- Aide de l'IA : nous avons utilisé Claude lorsqu'on arrivait pas à excécuter certains codes.
