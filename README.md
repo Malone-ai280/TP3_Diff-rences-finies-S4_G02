@@ -37,7 +37,13 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 
 ## Vérifications effectuées
 
-- Poisson, vérifié par HIEN Désiré : [ à completer].
+- Poisson, vérifié par HIEN Désiré :  j'ai relancé le fichier sous Scilab [sa version] après l'avoir fermé et rouvert.
+  * Q1 refait à la main (N=4, f=2, α=0, β=1). Le système est : 2U1 − U2 = 1/8 ; −U1 + 2U2 − U3 = 1/8 ; −U2 + 2U3 = 9/8. La solution (7/16 ; 3/4 ; 15/16) = (0,4375 ; 0,75 ; 0,9375) vérifie les trois équations. Scilab affiche les mêmes valeurs. C'est aussi u(x) = 2x − x² aux points 0,25 ; 0,5 ; 0,75.
+  * Tests affine et quadratique (N = 4, 10, 20) : les erreurs sont de l'ordre de 1e-16, bien inférieures à 1e-10.
+  * Q3 : E∞ = 2,06e-03 ; 5,14e-04 ; 1,29e-04 pour N = 20, 40, 80. L'erreur est divisée par 4 quand N double : p = 2,00. Contrôle par la formule E∞ ≈ π²h²/12 : 2,06e-03 ; 5,14e-04 ; 1,29e-04. Les valeurs sont très proches de celles de Scilab.
+  * Le résidu ρ∞ est de l'ordre de 1e-13 à 1e-12 : le système linéaire est bien résolu.
+  * J'ai relu poisson1d : la matrice est tridiagonale (2 sur la diagonale, −1 à côté), b = h²f, et α et β sont ajoutés au premier et au dernier élément de b.
+  * Résultat : conforme.
 - Chaleur, vérifié par ATCHOLADI Christian : j'ai relancé le fichier sous Scilab [sa version] après l'avoir fermé et rouvert.
   * Q5 refait à la main (N=4, r=0,4, u0 = sin(πx)). Au centre : 1 + 0,4 × (√2 − 2) = 0,7657. Scilab affiche 0,7656854249. C'est conforme.
   * Q6 refait à la main avec la donnée (0, 0, 1, 0, 0) et r = 0,4. Après un pas : (0 ; 0,4 ; 0,2 ; 0,4 ; 0). Après deux pas, le centre vaut 0,2 + 0,4 × (0,4 − 0,4 + 0,4) = 0,36, comme dans Scilab. Avec une mise à jour « en place » (fausse), on obtient 0,2192.
