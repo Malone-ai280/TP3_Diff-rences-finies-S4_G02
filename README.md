@@ -3,7 +3,7 @@
 | Membre | Identifiant GitHub | Contributions concrètes |
 |---|---|---|
 | BORO Aliou Adama | Malone-ai280 | Programmation de la partie Poisson Q1 à Q4 ;  Vérification de la partie ondes Q11 à Q14 ; Analyse de la partie chaleur Q5 à Q9 |
-| HIEN Désiré | desihien379 | Le sujet définit pN = log(E∞(N) / E∞(2N)) / log 2 : l'ordre est attribué au maillage grossier N. Il n'existe donc que pour N = 20 et N = 40.Avant : p=[%nan,log(Einf(1:2)./Einf(2:3))/log(2)]; (valeurs décalées d'une ligne, affichées en N = 40 et N = 80).Après : p=[log(Einf(1:2)./Einf(2:3))/log(2), %nan]; |
+| HIEN Désiré | desihien379 | Programmation de la partie chaleur FTCS, Q5 à Q9 ; Vérification de la partie Poisson ; Analyse de la partie ondes.|
 | ATCHOLADI Essozimna Christian | Essozimna11 | Programmation de la partie  ondes, Q11 à Q14. Vérification de la partie chaleur. Analyse de la partie Poisson |
 
 ## Objectif
