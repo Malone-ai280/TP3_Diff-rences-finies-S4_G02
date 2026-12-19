@@ -80,7 +80,13 @@ exec("TP_03_Differences_finies_depart.sce", -1);
 - Conclusion : il faut choisir dt tel que r ≤ 1/2. Ici, r = 0,4 est un bon choix.
 
 ### Ondes, par HIEN Désiré
-[ à completer]
+- Le schéma est u_j(n+1) = 2 u_j(n) − u_j(n−1) + ν² (u_(j−1) − 2 u_j + u_(j+1)), avec ν = dt/h. Il faut deux niveaux anciens. Au premier pas, on utilise un facteur ½ν², car la vitesse initiale est nulle.
+- Contrairement à la chaleur, l'onde n'est pas amortie : la norme max reste autour de 1 quand ν = 0,8.
+- Convergence (mode sin(πx), solution exacte cos(πt) sin(πx) à T = 0,4) : E∞ = 4,43e-04 ; 1,11e-04 ; 2,76e-05 pour N = 20, 40, 80. L'erreur est divisée par 4 quand N double, donc p = 2,00. Un petit déphasage est possible même avec un calcul stable, car la vitesse de l'onde dans le schéma n'est pas exactement 1 (c'est la dispersion numérique).
+- Impulsion (N = 200) : elle se sépare en deux fronts de demi-hauteur qui partent à vitesse 1 dans des sens opposés, comme le dit la formule de d'Alembert ½[g(x−t) + g(x+t)]. L'erreur reste petite : de 2,7e-04 (t=0,05) à 8,0e-04 (t=0,2) pour le centre en 0,5.
+- Avec le centre en 0,4, le front gauche touche le bord x=0 en premier, à t = 0,4 − 0,12 = 0,28. La formule reste utilisable jusqu'à cette date. À t = 0,28 l'erreur est de 1,09e-03.
+- Stabilité (Q14) : avec ν = 0,8, le schéma est stable. Avec ν = 1,081 (m = 37), on a ν > 1, donc le critère CFL n'est pas respecté. Le mode 39 est amplifié par un facteur d'environ 2,22 à chaque pas, et la norme passe de 1 à 3,1e+06. Il faut donc ν ≤ 1.
+- Conclusion : pour les ondes, il faut dt ≤ h. Si on divise h par 2, on divise aussi dt par 2.
 
 ## Fichiers et résultats
 
